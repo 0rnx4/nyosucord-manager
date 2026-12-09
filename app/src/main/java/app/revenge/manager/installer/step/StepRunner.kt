@@ -17,6 +17,7 @@ import app.revenge.manager.installer.step.download.DownloadModStep
 import app.revenge.manager.installer.step.download.base.DownloadStep
 import app.revenge.manager.installer.step.installing.InstallStep
 import app.revenge.manager.installer.step.patching.AddModStep
+import app.revenge.manager.installer.step.patching.MergeSplitsStep
 import app.revenge.manager.installer.step.patching.PatchManifestsStep
 import app.revenge.manager.installer.step.patching.PresignApksStep
 import app.revenge.manager.installer.step.patching.ReplaceIconStep
@@ -88,6 +89,16 @@ class StepRunner(
     private val patchedDir = discordCacheDir.resolve("patched").also { it.deleteRecursively() }
 
     /**
+     * Where the downloaded splits are copied to so they can be merged into a single apk
+     */
+    private val splitsDir = patchedDir.resolve("splits").also { it.mkdirs() }
+
+    /**
+     * The single apk produced by merging all downloaded splits
+     */
+    private val mergedApk = patchedDir.resolve("merged.apk")
+
+    /**
      * Where apks are moved to once signed
      */
     private val signedDir = discordCacheDir.resolve("signed").also { it.deleteRecursively() }
@@ -134,15 +145,16 @@ class StepRunner(
      */
     val steps: ImmutableList<Step> = buildList {
         // Downloading
-        add(DownloadBaseStep(discordCacheDir, patchedDir, discordVersion.toVersionCode()))
-        add(DownloadLibsStep(discordCacheDir, patchedDir, discordVersion.toVersionCode()))
-        add(DownloadLangStep(discordCacheDir, patchedDir, discordVersion.toVersionCode()))
-        add(DownloadResourcesStep(discordCacheDir, patchedDir, discordVersion.toVersionCode()))
+        add(DownloadBaseStep(discordCacheDir, splitsDir, discordVersion.toVersionCode()))
+        add(DownloadLibsStep(discordCacheDir, splitsDir, discordVersion.toVersionCode()))
+        add(DownloadLangStep(discordCacheDir, splitsDir, discordVersion.toVersionCode()))
+        add(DownloadResourcesStep(discordCacheDir, splitsDir, discordVersion.toVersionCode()))
         add(DownloadModStep(patchedDir))
 
         // Patching
-        if (preferenceManager.patchIcon) add(ReplaceIconStep())
+        add(MergeSplitsStep(splitsDir, mergedApk))
         add(PatchManifestsStep())
+        if (preferenceManager.patchIcon) add(ReplaceIconStep())
         add(PresignApksStep(signedDir))
         add(AddModStep(signedDir, lspatchedDir))
 
