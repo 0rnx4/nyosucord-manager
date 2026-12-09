@@ -34,6 +34,7 @@
     <string name="step_dl_res">リソースのAPKをダウンロード中</string>
     <string name="step_dl_mod">Nyosucordをダウンロード中</string>
 
+    <string name="step_merge">APKを合体中</string>
     <string name="step_change_icon">アプリアイコンを変更中</string>
     <string name="step_patch_manifests">アプリの設定ファイルを書き換え中</string>
     <string name="step_add_mod">Nyosucordを組み込み中</string>
