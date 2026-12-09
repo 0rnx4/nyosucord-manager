@@ -81,3 +81,6 @@
 -keep class cafe.adriel.voyager.** { *; }
 
 -keep class com.reandroid.** { *; }
+-dontwarn java.lang.reflect.AnnotatedType
+-dontwarn java.awt.**
+-dontwarn javax.swing.**
