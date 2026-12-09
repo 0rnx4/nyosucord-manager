@@ -1,0 +1,180 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="app_name" translatable="false">Nyosucord Manager</string>
+
+    <string name="cd_library_author">作者: %1$s</string>
+    <string name="cd_library_license">ライセンス: %1$s</string>
+
+    <string name="msg_cleared_cache">キャッシュを消しました</string>
+    <string name="msg_load_fail">履歴の読み込みに失敗</string>
+    <string name="msg_coming_soon">近日公開</string>
+    <string name="msg_invalid_version">Discordのバージョンが正しくありません</string>
+    <string name="msg_seven_left">あと7回</string>
+    <string name="msg_five_left">あと5回</string>
+    <string name="msg_two_left">あと2回</string>
+    <string name="msg_loading">読み込み中…</string>
+    <string name="msg_downgrade">古い版に戻す</string>
+    <string name="msg_downgrade_disallowed">古い版には戻せません。先にアンインストールしてください</string>
+    <string name="msg_unlocked">開発者になりました</string>
+    <string name="msg_permission_grant">共有ストレージを使うにはファイルの許可が必要です。</string>
+    <string name="msg_shizuku_denied">Shizukuの許可を取れませんでした</string>
+    <string name="msg_try_again">もう一度試しますか？</string>
+    <string name="msg_invalid_apk">APKが壊れています。キャッシュを消してから入れ直してください</string>
+    <string name="msg_download_cancelled">ダウンロードを中止しました</string>
+    <string name="msg_download_failed">ダウンロードに失敗</string>
+    <string name="msg_download_verify_failed">ダウンロードしたファイルを確認できませんでした。詳しくはログを見てください</string>
+    <string name="msg_copied">コピーしました</string>
+
+    <string name="group_download">APKのダウンロード</string>
+    <string name="group_patch">書き換え</string>
+    <string name="group_installing">インストール</string>
+
+    <string name="step_dl_base">本体のAPKをダウンロード中</string>
+    <string name="step_dl_lib">ライブラリのAPKをダウンロード中</string>
+    <string name="step_dl_lang">言語のAPKをダウンロード中</string>
+    <string name="step_dl_res">リソースのAPKをダウンロード中</string>
+    <string name="step_dl_mod">Nyosucordをダウンロード中</string>
+
+    <string name="step_change_icon">アプリアイコンを変更中</string>
+    <string name="step_patch_manifests">アプリの設定ファイルを書き換え中</string>
+    <string name="step_add_mod">Nyosucordを組み込み中</string>
+
+    <string name="step_signing">署名中</string>
+    <string name="step_installing">インストール中</string>
+
+    <string name="installer_success">インストール完了</string>
+    <string name="installer_aborted">インストールを中止しました</string>
+
+    <string name="install_fail_generic">インストールに失敗: 理由不明</string>
+    <string name="install_fail_blocked">インストールが止められました</string>
+    <string name="install_fail_invalid">APKが正しくないか壊れています</string>
+    <string name="install_fail_conflict">すでにあるアプリとぶつかっています。署名が違うことが多いです</string>
+    <string name="install_fail_storage">空き容量が足りません</string>
+    <string name="install_fail_incompatible">この端末では使えません</string>
+    <string name="install_fail_timeout">インストールが時間切れになりました</string>
+
+    <string name="status_ongoing">進行中</string>
+    <string name="status_successful">成功</string>
+    <string name="status_fail">失敗</string>
+    <string name="status_queued">待ち</string>
+
+    <string name="action_collapse">折りたたむ</string>
+    <string name="action_expand">広げる</string>
+    <string name="action_back">戻る</string>
+    <string name="action_copy_logs">ログをコピー</string>
+    <string name="action_clear_cache">キャッシュを消す</string>
+    <string name="action_confirm">確認</string>
+    <string name="action_start_update">更新を始める</string>
+    <string name="action_install">インストール</string>
+    <string name="action_update">更新</string>
+    <string name="action_reinstall">入れ直す</string>
+    <string name="action_launch">開く</string>
+    <string name="action_uninstall">アンインストール</string>
+    <string name="action_info">情報</string>
+    <string name="action_retry">もう一度</string>
+    <string name="action_reload">再読み込み</string>
+    <string name="action_open_about">このアプリについてを開く</string>
+    <string name="action_open_settings">設定を開く</string>
+    <string name="action_tap_to_install">タップしてDiscord %1$s 用のNyosucordを入れる</string>
+    <string name="action_confirm_exit">それでも出る</string>
+    <string name="action_dismiss_nevermind">やめる</string>
+    <string name="action_dismiss_no_thanks">いらない</string>
+    <string name="action_try_again">もう一度試す</string>
+    <string name="action_previous_theme">前のテーマを見る</string>
+    <string name="action_next_theme">次のテーマを見る</string>
+    <string name="action_view_logs">ログを見る</string>
+    <string name="action_show_timestamp">時刻を表示</string>
+    <string name="action_copy_log">ログをコピー</string>
+    <string name="action_save_logs">ログをファイルに保存</string>
+    <string name="action_share_logs">ログを共有</string>
+    <string name="action_more_options">その他の項目</string>
+
+    <string name="msg_back_warning">終わる前に出ると、ダウンロードしたファイルが壊れることがあります。本当に出ますか？</string>
+
+    <string name="installer_cached">保存済み</string>
+
+    <string name="title_installer">インストール</string>
+    <string name="title_home">ホーム</string>
+    <string name="title_settings">設定</string>
+    <string name="title_update">更新があります！</string>
+    <string name="title_about">このアプリについて</string>
+    <string name="title_permission_grant">許可する</string>
+    <string name="title_update_available">Discordの新しい版があります！</string>
+    <string name="title_warning">注意</string>
+    <string name="title_dl_failed">ダウンロードに失敗</string>
+    <string name="title_logs">ログ</string>
+    <string name="title_os_libraries">使っているライブラリ</string>
+    <string name="title_libraries">ライブラリ</string>
+
+    <string name="theme_system">システム</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+
+    <string name="duration_disabled">オフ</string>
+    <string name="duration_fifteen_min">15分ごと</string>
+    <string name="duration_half_hour">30分ごと</string>
+    <string name="duration_hourly">1時間ごと</string>
+    <string name="duration_bihourly">2時間ごと</string>
+    <string name="duration_twice_daily">1日に2回</string>
+    <string name="duration_daily">毎日</string>
+    <string name="duration_weekly">毎週</string>
+
+    <string name="settings_appearance">見た目</string>
+    <string name="settings_appearance_description">アプリの見た目を変える</string>
+    <string name="settings_dynamic_color">壁紙に合わせた色</string>
+    <string name="settings_dynamic_color_description">Android 12以降で使えます</string>
+    <string name="settings_theme">テーマ</string>
+    <string name="settings_check_updates">Discordの更新を確認</string>
+
+    <string name="settings_customization">カスタマイズ</string>
+    <string name="settings_customization_description">Nyosucordの名前やアイコンを変える</string>
+    <string name="settings_app_name">アプリ名</string>
+    <string name="settings_app_icon">アイコンを変える</string>
+    <string name="settings_app_icon_description">Discordの代わりにNyosucordのアイコンを使う</string>
+
+    <string name="settings_advanced">詳しい設定</string>
+    <string name="settings_advanced_description">ダウンロードとインストールのやり方を変える</string>
+    <string name="settings_channel">版の種類</string>
+    <string name="settings_mirror">ダウンロード先</string>
+    <string name="settings_auto_clear_cache">キャッシュを自動で消す</string>
+    <string name="settings_auto_clear_cache_description">Discordが更新されたらキャッシュを消す</string>
+
+    <string name="settings_developer">開発者向け</string>
+    <string name="settings_developer_description">使い方を間違えると壊れることがあります</string>
+    <string name="settings_module_location">部品の場所</string>
+    <string name="settings_module_location_description">Xposed部品の開発用です。十分気をつけて</string>
+    <string name="settings_module_location_reset">部品の場所を元に戻す</string>
+    <string name="settings_package_name">パッケージ名</string>
+    <string name="settings_version">Discordのバージョン</string>
+    <string name="settings_debuggable">デバッグ可能</string>
+    <string name="settings_debuggable_description">デバッグできるようにする</string>
+    <string name="settings_allow_downgrade">古い版に戻すのを許可</string>
+    <string name="settings_allow_downgrade_description">Nyosucord Managerの確認を飛ばして古い版に戻せるようにする。端末側で古い版に戻せるようになっている場合に使います</string>
+
+    <string name="settings_logs_alternate_lines">行の色を交互に変える</string>
+    <string name="settings_logs_line_wrap">行を折り返す</string>
+
+    <string name="update_description">Nyosucord Manager %1$s があります！</string>
+
+    <string name="channel_stable">安定版</string>
+    <string name="channel_beta">ベータ版</string>
+    <string name="channel_alpha">アルファ版</string>
+
+    <string name="label_github">GitHub</string>
+    <string name="label_discord">Discord</string>
+    <string name="label_team">チーム</string>
+    <string name="label_special_thanks">特別な感謝</string>
+    <string name="label_translate">翻訳</string>
+
+    <string name="battery_opt_title">電池の最適化</string>
+    <string name="battery_opt_description">裏側で動いている時や画面が消えている時でもダウンロードが止まらないよう、電池の最適化を切る必要があります。</string>
+    <string name="battery_opt_confirm">許可する</string>
+    <string name="battery_opt_dismiss">あとで</string>
+    <string name="battery_opt_error">電池の設定を開けませんでした。</string>
+
+    <string name="version_latest">最新: %1$s</string>
+    <string name="version_target">対象: %1$s</string>
+    <string name="version_current">現在: %1$s</string>
+    <string name="install_method">入れ方</string>
+    <string name="default_installer">標準の入れ方（おすすめ）</string>
+    <string name="shizuku_installer">Shizuku</string>
+</resources>
