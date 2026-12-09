@@ -79,3 +79,5 @@
 -keep,allowshrinking class * extends androidx.compose.ui.node.ModifierNodeElement {}
 
 -keep class cafe.adriel.voyager.** { *; }
+
+-keep class com.reandroid.** { *; }
