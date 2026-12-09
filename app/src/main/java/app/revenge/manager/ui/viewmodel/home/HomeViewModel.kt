@@ -124,7 +124,7 @@ class HomeViewModel(
             repo.getLatestRelease(MODULE_REPO).ifSuccessful {
                 if (prefs.moduleVersion != it.tagName) {
                     prefs.moduleVersion = it.tagName
-                    val module = File(cacheDir, "xposed.apk")
+                    val module = prefs.moduleLocation
                     if (module.exists()) module.delete()
                 }
             }
