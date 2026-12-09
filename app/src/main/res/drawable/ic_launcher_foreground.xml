@@ -10,6 +10,6 @@
     <path android:fillColor="#FFFFFF" android:pathData="M156,156h56v200h-56z"/>
     <path android:fillColor="#FFFFFF" android:pathData="M156,156h56l144,200h-56z"/>
     <path android:fillColor="#FFFFFF" android:pathData="M300,156h56v200h-56z"/>
-    <path android:fillColor="#5B5BD6" android:pathData="M300,300h56v56h-56z"/>
+    <path android:fillColor="#0A0A0B" android:pathData="M300,300h56v56h-56z"/>
   </group>
 </vector>
