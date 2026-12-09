@@ -29,25 +29,31 @@ internal class SessionInstaller(private val context: Context) : Installer {
         val sessionId = packageInstaller.createSession(params)
         val session = packageInstaller.openSession(sessionId)
 
-        apks.forEach { apk ->
-            session.openWrite(apk.name, 0, apk.length()).use {
-                it.write(apk.readBytes())
-                session.fsync(it)
+        try {
+            apks.forEach { apk ->
+                session.openWrite(apk.name, 0, apk.length()).use {
+                    it.write(apk.readBytes())
+                    session.fsync(it)
+                }
             }
-        }
 
-        val callbackIntent = Intent(context, InstallService::class.java).apply {
-            action = "revenge.actions.ACTION_INSTALL"
-        }
+            val callbackIntent = Intent(context, InstallService::class.java).apply {
+                action = "revenge.actions.ACTION_INSTALL"
+            }
 
-        @SuppressLint("UnspecifiedImmutableFlag")
-        val contentIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            PendingIntent.getService(context, 0, callbackIntent, PendingIntent.FLAG_MUTABLE)
-        } else {
-            PendingIntent.getService(context, 0, callbackIntent, 0)
-        }
+            @SuppressLint("UnspecifiedImmutableFlag")
+            val contentIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                PendingIntent.getService(context, 0, callbackIntent, PendingIntent.FLAG_MUTABLE)
+            } else {
+                PendingIntent.getService(context, 0, callbackIntent, 0)
+            }
 
-        session.commit(contentIntent.intentSender)
-        session.close()
+            session.commit(contentIntent.intentSender)
+        } catch (t: Throwable) {
+            runCatching { session.abandon() }
+            throw t
+        } finally {
+            session.close()
+        }
     }
 }
