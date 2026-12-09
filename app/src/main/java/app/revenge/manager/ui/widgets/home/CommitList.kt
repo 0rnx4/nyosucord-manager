@@ -66,7 +66,7 @@ fun CommitList(
             }
         }
 
-        if (failed) {
+        if (failed && commits.itemCount > 0) {
             item {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
