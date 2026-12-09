@@ -248,7 +248,7 @@ object ManifestPatcher {
             val newValue = attrs[name]
             val resolvedType = when (newValue) {
                 is String -> TYPE_STRING
-                is Int -> if (name == COMPILE_SDK_VERSION) TYPE_INT_DEC else TYPE_INT_BOOLEAN
+                is Int -> if (name == COMPILE_SDK_VERSION) 0x10 else TYPE_INT_BOOLEAN
                 else -> type
             }
 
