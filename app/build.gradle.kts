@@ -139,6 +139,7 @@ dependencies {
     implementation(libs.bundles.voyager)
 
     implementation(files("libs/lspatch.aar"))
+    implementation(files("libs/apkeditor.aar"))
 
     implementation(libs.aboutlibraries.core)
     implementation(libs.binaryResources) {
