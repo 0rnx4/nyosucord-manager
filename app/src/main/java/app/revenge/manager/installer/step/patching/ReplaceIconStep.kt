@@ -9,6 +9,7 @@ import app.revenge.manager.domain.manager.PreferenceManager
 import app.revenge.manager.installer.step.Step
 import app.revenge.manager.installer.step.StepGroup
 import app.revenge.manager.installer.step.StepRunner
+import app.revenge.manager.installer.step.download.DownloadBaseStep
 import app.revenge.manager.installer.utils.ArscUtil
 import app.revenge.manager.installer.utils.ArscUtil.addColorResource
 import app.revenge.manager.installer.utils.ArscUtil.getMainArscChunk
@@ -34,7 +35,7 @@ class ReplaceIconStep : Step() {
     override val nameRes = R.string.step_change_icon
 
     override suspend fun run(runner: StepRunner) {
-        val baseApk = runner.getCompletedStep<MergeSplitsStep>().mergedApk
+        val baseApk = runner.getCompletedStep<DownloadBaseStep>().workingCopy
 
         runner.logger.i("Reading resources.arsc")
         val arsc = ArscUtil.readArsc(baseApk)
@@ -78,7 +79,7 @@ class ReplaceIconStep : Step() {
 
         runner.logger.i("Writing and compiling resources.arsc")
         ZipWriter(baseApk, /* append = */ true).use {
-            it.deleteEntry("resources.arsc", /* fillVoid = */ true)
+            it.deleteEntry("resources.arsc")
             it.writeEntry("resources.arsc", arsc.toByteArray())
         }
     }
