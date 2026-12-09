@@ -19,12 +19,14 @@ val httpModule = module {
     }
 
     fun provideHttpClient(json: Json) = HttpClient(OkHttp) {
+        followRedirects = true
+
         install(ContentNegotiation) {
             json(json)
         }
 
         install(HttpTimeout) {
-            socketTimeoutMillis = 15000
+            socketTimeoutMillis = 30000
             connectTimeoutMillis = 15000
         }
     }

@@ -4,11 +4,17 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.IBinder
+import androidx.core.content.IntentCompat
 import app.revenge.manager.R
+import app.revenge.manager.domain.manager.InstallManager
 import app.revenge.manager.ui.activity.MainActivity
 import app.revenge.manager.utils.showToast
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
-class InstallService : Service() {
+class InstallService : Service(), KoinComponent {
+
+    private val installManager: InstallManager by inject()
 
     private val messages = mapOf(
         PackageInstaller.STATUS_FAILURE to R.string.install_fail_generic,
@@ -20,24 +26,35 @@ class InstallService : Service() {
         8 /* STATUS_FAILURE_TIMEOUT (Added in Android 14) */ to R.string.install_fail_timeout
     )
 
-    override fun onStartCommand(intent: Intent, flags: Int, startId: Int): Int {
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent == null) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         val isInstall = intent.action == "revenge.actions.ACTION_INSTALL"
         when (val statusCode = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -999)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                @Suppress("DEPRECATION") // No.
-                val confirmationIntent = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                val confirmationIntent = IntentCompat.getParcelableExtra(
+                    intent,
+                    Intent.EXTRA_INTENT,
+                    Intent::class.java
+                )?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
-                startActivity(confirmationIntent)
+                if (confirmationIntent != null) {
+                    startActivity(confirmationIntent)
+                }
             }
 
-            PackageInstaller.STATUS_SUCCESS -> if (isInstall) showToast(R.string.installer_success)
+            PackageInstaller.STATUS_SUCCESS -> {
+                installManager.getInstalled()
+                if (isInstall) showToast(R.string.installer_success)
+            }
 
             PackageInstaller.STATUS_FAILURE_ABORTED -> if (isInstall) showToast(R.string.installer_aborted)
 
             else -> {
                 if (isInstall) {
-                    messages[statusCode]?.let(::showToast)
+                    showToast(messages[statusCode] ?: R.string.install_fail_generic)
 
                     // Send error messages back to the activity for debugging (to be received by InstallerScreen)
                     startActivity(

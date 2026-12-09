@@ -98,16 +98,16 @@ class HomeViewModel(
     }
 
     private fun autoClearCache() {
-        val currentVersion =
-            DiscordVersion.fromVersionCode(installManager.current?.versionCode.toString()) ?: return
+        val currentVersion = installManager.current?.let {
+            DiscordVersion.fromVersionCode(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it).toString())
+        } ?: return
         val latestVersion = when {
             prefs.discordVersion.isBlank() -> discordVersions?.get(prefs.channel)
             else -> DiscordVersion.fromVersionCode(prefs.discordVersion)
         } ?: return
 
         if (latestVersion > currentVersion) {
-            for (file in (context.externalCacheDir ?: context.cacheDir).listFiles()
-                ?: emptyArray()) {
+            for (file in cacheDir.listFiles() ?: emptyArray()) {
                 if (file.isDirectory) file.deleteRecursively()
             }
         }
@@ -132,12 +132,13 @@ class HomeViewModel(
     }
 
     fun downloadAndInstallUpdate(onProgressUpdate: (Float?) -> Unit) {
+        val url = updateDownloadUrl ?: return
         screenModelScope.launch {
             val update = File(cacheDir, "update.apk")
             if (update.exists()) update.delete()
             isUpdating = true
             val downloadResult =
-                downloadManager.downloadUpdate(updateDownloadUrl!!, update, onProgressUpdate)
+                downloadManager.downloadUpdate(url, update, onProgressUpdate)
             isUpdating = false
 
             if (downloadResult !is DownloadResult.Success) {

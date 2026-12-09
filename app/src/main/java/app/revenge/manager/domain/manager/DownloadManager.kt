@@ -104,7 +104,10 @@ class DownloadManager(
 
         if (tempOut.exists() && tempOut.length() > 0) {
             if (out.exists()) out.delete()
-            tempOut.renameTo(out)
+            if (!tempOut.renameTo(out)) {
+                tempOut.copyTo(out, overwrite = true)
+                tempOut.delete()
+            }
             return DownloadResult.Success
         } else {
             tempOut.delete()

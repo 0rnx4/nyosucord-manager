@@ -55,7 +55,7 @@ class DeveloperSettings: Screen {
 
         val supportingText = when {
             versionError -> stringResource(R.string.msg_invalid_version)
-            version.isNotBlank() -> DiscordVersion.fromVersionCode(version).toString()
+            version.isNotBlank() -> DiscordVersion.fromVersionCode(version)?.toString()
             else -> null
         }
 
@@ -120,6 +120,7 @@ class DeveloperSettings: Screen {
                     label = stringResource(R.string.settings_module_location_reset),
                     onClick = {
                         prefs.moduleLocation = prefs.DEFAULT_MODULE_LOCATION
+                        moduleLocation = prefs.DEFAULT_MODULE_LOCATION.absolutePath
                     }
                 )
 

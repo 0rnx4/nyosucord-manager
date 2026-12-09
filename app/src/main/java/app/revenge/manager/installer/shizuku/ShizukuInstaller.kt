@@ -3,6 +3,7 @@ package app.revenge.manager.installer.shizuku
 import android.content.Context
 import app.revenge.manager.R
 import app.revenge.manager.domain.manager.InstallManager
+import app.revenge.manager.domain.manager.PreferenceManager
 import app.revenge.manager.installer.Installer
 import app.revenge.manager.utils.showToast
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +16,7 @@ import java.io.File
 class ShizukuInstaller(private val context: Context) : Installer, KoinComponent {
 
     val installManager: InstallManager by inject()
+    private val preferences: PreferenceManager by inject()
 
     override suspend fun installApks(silent: Boolean, vararg apks: File) {
         if (!ShizukuPermissions.waitShizukuPermissions()) {
@@ -25,37 +27,43 @@ class ShizukuInstaller(private val context: Context) : Installer, KoinComponent 
             throw Error("Failed to install due to missing Shizuku permissions")
         }
 
-        val tempDir = File("/data/local/tmp")
-        val movedApks = mutableListOf<File>()
+        val sessionTempDir = File("/data/local/tmp", "nyosucord-${System.currentTimeMillis()}")
+        val copiedApks = mutableListOf<File>()
 
-        // Copy each split to tmp
-        apks.forEach {
-            val moveCommand = "cp ${it.absolutePath} ${tempDir.absolutePath}"
-            val moveResult = executeShellCommand(moveCommand)
+        // Copy each split to an isolated temp dir
+        try {
+            executeShellCommand("mkdir -p ${shellQuote(sessionTempDir.absolutePath)}")
+            apks.forEachIndexed { index, apk ->
+                val dest = File(sessionTempDir, "split_${index}_${apk.name}")
+                val copyCommand = "cp ${shellQuote(apk.absolutePath)} ${shellQuote(dest.absolutePath)}"
+                executeShellCommand(copyCommand)
+                copiedApks.add(dest)
+            }
 
-            if(moveResult.isBlank())
-                movedApks.add(File(tempDir.absolutePath, it.name))
-            else
-                throw RuntimeException("Failed to move ${it.absolutePath} to temp dir")
-        }
+            val flags = if (preferences.allowDowngrade) "-r -d" else "-r"
+            val installCommand = "pm install $flags ${copiedApks.joinToString(" ") { shellQuote(it.absolutePath) }}"
+            executeShellCommand(installCommand)
 
-        val installCommand = "pm install ${movedApks.joinToString(" ") { it.absolutePath }}"
-        executeShellCommand(installCommand)
-
-        installManager.getInstalled()
-        movedApks.forEach {
-            it.delete()
+            installManager.getInstalled()
+        } finally {
+            runCatching { executeShellCommand("rm -rf ${shellQuote(sessionTempDir.absolutePath)}") }
         }
     }
+
+    private fun shellQuote(arg: String): String = "'${arg.replace("'", "'\\''")}'"
 
     private fun executeShellCommand(command: String): String {
         @Suppress("DEPRECATION")
         val process = Shizuku.newProcess(arrayOf("sh", "-c", command), null, null)
 
+        val output = process.inputStream.bufferedReader().use { it.readText().trim() }
         val errorStr = process.errorStream.bufferedReader().use { it.readText().trim() }
-        if(errorStr.isNotBlank()) throw RuntimeException("Failed to execute $command:\n\n$errorStr")
+        val exitCode = process.waitFor()
+        if (exitCode != 0) {
+            throw RuntimeException("Failed to execute $command (exit=$exitCode):\n\n${errorStr.ifBlank { output }}")
+        }
 
-        return process.inputStream.bufferedReader().use { it.readText().trim() }
+        return output
     }
 
 }

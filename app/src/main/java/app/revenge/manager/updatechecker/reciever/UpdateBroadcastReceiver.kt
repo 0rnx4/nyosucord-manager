@@ -6,8 +6,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
-import app.revenge.manager.BuildConfig
 import app.revenge.manager.R
+import app.revenge.manager.ui.activity.MainActivity
 import app.revenge.manager.utils.Channels
 import app.revenge.manager.utils.DiscordVersion
 import app.revenge.manager.utils.Intents
@@ -24,12 +24,12 @@ class UpdateBroadcastReceiver : BroadcastReceiver() {
         val clickIntent = PendingIntent.getActivity(
             context,
             notificationId,
-            context.packageManager.getLaunchIntentForPackage(BuildConfig.APPLICATION_ID)!!.apply {
+            Intent(context, MainActivity::class.java).apply {
                 action = Intents.Actions.INSTALL
                 putExtra(Intents.Extras.VERSION, versionCode)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             },
-            PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
         NotificationCompat.Builder(context, Channels.UPDATE).apply {

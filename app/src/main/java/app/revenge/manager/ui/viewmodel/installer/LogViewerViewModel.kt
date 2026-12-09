@@ -25,7 +25,7 @@ class LogViewerViewModel(
         logs.joinToString("\n") { it.toString() }
     }
 
-    val maxLogLength = logs.maxOf { it.message.length }
+    val maxLogLength = logs.maxOfOrNull { it.message.length } ?: 0
 
     fun copyLog(log: LogEntry) {
         context.copyText(log.toString())

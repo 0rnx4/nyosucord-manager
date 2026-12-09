@@ -44,9 +44,8 @@ class InstallerViewModel(
         it.mkdirs()
     }
 
-    private val logsString by lazy {
-        runner.logger.logs.joinToString("\n") { it.toString() }
-    }
+    private val logsString: String
+        get() = runner.logger.logs.joinToString("\n") { it.toString() }
 
     private val installationRunning = AtomicBoolean(false)
 

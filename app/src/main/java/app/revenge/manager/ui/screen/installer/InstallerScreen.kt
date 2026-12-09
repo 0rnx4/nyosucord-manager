@@ -45,7 +45,7 @@ import app.revenge.manager.ui.widgets.dialog.BackWarningDialog
 import app.revenge.manager.ui.widgets.dialog.DownloadFailedDialog
 import app.revenge.manager.ui.widgets.installer.StepGroupCard
 import app.revenge.manager.utils.DiscordVersion
-import okhttp3.internal.toImmutableList
+import kotlinx.collections.immutable.toImmutableList
 import org.koin.androidx.compose.get
 import org.koin.core.parameter.parametersOf
 import java.util.UUID
@@ -165,7 +165,7 @@ class InstallerScreen(
                             .fillMaxWidth()
                     ) {
                         FilledTonalButton(
-                            onClick = { viewModel.shareLogs(activity!!) },
+                            onClick = { activity?.let { viewModel.shareLogs(it) } },
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(stringResource(R.string.action_share_logs))

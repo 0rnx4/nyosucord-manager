@@ -19,6 +19,7 @@ import app.revenge.manager.utils.showToast
 import kotlinx.coroutines.CancellationException
 import org.koin.core.component.inject
 import java.io.File
+import java.util.zip.ZipFile
 import kotlin.math.roundToInt
 
 /**
@@ -107,6 +108,14 @@ abstract class DownloadStep : Step() {
 
         if (destination.length() <= 0)
             error("Downloaded file is empty: ${destination.absolutePath}")
+
+        if (destination.extension.equals("apk", ignoreCase = true)) {
+            ZipFile(destination).use { zip ->
+                if (!zip.entries().hasMoreElements() || zip.getEntry("AndroidManifest.xml") == null) {
+                    error("Downloaded APK is corrupted or missing AndroidManifest.xml: ${destination.absolutePath}")
+                }
+            }
+        }
     }
 
     override suspend fun run(runner: StepRunner) {
@@ -115,17 +124,22 @@ abstract class DownloadStep : Step() {
         if (destination.exists()) {
             runner.logger.i("Checking if $fileName isn't empty")
             if (destination.length() > 0) {
-                runner.logger.i("$fileName is cached")
-                cached = true
+                val valid = runCatching { verify() }.isSuccess
+                if (valid) {
+                    runner.logger.i("$fileName is cached")
+                    cached = true
 
-                runner.logger.i("Moving $fileName to working directory")
-                destination.copyTo(workingCopy, true)
+                    runner.logger.i("Moving $fileName to working directory")
+                    workingCopy.parentFile?.mkdirs()
+                    destination.copyTo(workingCopy, true)
 
-                status = StepStatus.SUCCESSFUL
-                return
+                    status = StepStatus.SUCCESSFUL
+                    return
+                }
+                runner.logger.i("Cached $fileName failed verification, re-downloading")
+            } else {
+                runner.logger.i("Deleting empty file: $fileName")
             }
-
-            runner.logger.i("Deleting empty file: $fileName")
             destination.delete()
         }
 
@@ -137,7 +151,8 @@ abstract class DownloadStep : Step() {
             downloadFullUrl
         }
 
-        var successfulDownload = download(downloadUrl!!, destination, runner)
+        val initialUrl = downloadUrl ?: error("No download URL configured for $fileName")
+        var successfulDownload = download(initialUrl, destination, runner)
 
         // If the current mirror fails, try other mirrors
         if (!successfulDownload && downloadMirrorUrlPath != null) {
@@ -166,6 +181,7 @@ abstract class DownloadStep : Step() {
             verify()
             runner.logger.i("$fileName downloaded successfully")
         } catch (t: Throwable) {
+            destination.delete()
             mainThread {
                 context.showToast(R.string.msg_download_verify_failed)
             }
@@ -173,6 +189,7 @@ abstract class DownloadStep : Step() {
         }
 
         runner.logger.i("Moving $fileName to working directory")
+        workingCopy.parentFile?.mkdirs()
         destination.copyTo(workingCopy, true)
     }
 }

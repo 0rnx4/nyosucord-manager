@@ -27,11 +27,11 @@ class UpdateWorker(
         if (prefs.discordVersion.isNotBlank()) return Result.success()
         return when (val res = api.getLatestDiscordVersions()) {
             is ApiResponse.Success -> {
-                val currentVersion =
-                    DiscordVersion.fromVersionCode(installManager.current?.versionCode.toString())
-                val latestVersion = res.data[prefs.channel]
-
-                if (latestVersion == null || currentVersion == null) return Result.failure()
+                val currentInfo = installManager.current ?: return Result.success()
+                val currentVersion = DiscordVersion.fromVersionCode(
+                    androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(currentInfo).toString()
+                ) ?: return Result.success()
+                val latestVersion = res.data[prefs.channel] ?: return Result.failure()
 
                 if (latestVersion > currentVersion) {
                     context.sendBroadcast(

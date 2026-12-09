@@ -15,7 +15,9 @@ internal class SessionInstaller(private val context: Context) : Installer {
     private val packageManager: PackageManager = context.packageManager
 
     override suspend fun installApks(silent: Boolean, vararg apks: File) {
+        val totalSize = apks.sumOf { it.length() }
         val params = SessionParams(SessionParams.MODE_FULL_INSTALL).apply {
+            if (totalSize > 0L) setSize(totalSize)
             if (Build.VERSION.SDK_INT >= 31) {
                 setInstallScenario(PackageManager.INSTALL_SCENARIO_FAST)
 
@@ -30,8 +32,8 @@ internal class SessionInstaller(private val context: Context) : Installer {
         val session = packageInstaller.openSession(sessionId)
 
         try {
-            apks.forEach { apk ->
-                session.openWrite(apk.name, 0, apk.length()).use { out ->
+            apks.forEachIndexed { index, apk ->
+                session.openWrite("split_${index}_${apk.name}", 0, apk.length()).use { out ->
                     apk.inputStream().use { input ->
                         input.copyTo(out)
                     }
@@ -45,9 +47,14 @@ internal class SessionInstaller(private val context: Context) : Installer {
 
             @SuppressLint("UnspecifiedImmutableFlag")
             val contentIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                PendingIntent.getService(context, 0, callbackIntent, PendingIntent.FLAG_MUTABLE)
+                PendingIntent.getService(
+                    context,
+                    1,
+                    callbackIntent,
+                    PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                )
             } else {
-                PendingIntent.getService(context, 0, callbackIntent, 0)
+                PendingIntent.getService(context, 1, callbackIntent, PendingIntent.FLAG_UPDATE_CURRENT)
             }
 
             session.commit(contentIntent.intentSender)

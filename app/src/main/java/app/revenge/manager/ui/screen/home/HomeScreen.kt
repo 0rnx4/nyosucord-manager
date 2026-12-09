@@ -67,8 +67,10 @@ class HomeScreen : Screen {
         val prefs: PreferenceManager = get()
         val viewModel: HomeViewModel = getScreenModel()
 
-        val currentVersion = remember {
-            DiscordVersion.fromVersionCode(viewModel.installManager.current?.versionCode.toString())
+        val currentVersion = remember(viewModel.installManager.current) {
+            viewModel.installManager.current?.let {
+                DiscordVersion.fromVersionCode(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it).toString())
+            }
         }
 
         val latestVersion =
@@ -238,7 +240,7 @@ class HomeScreen : Screen {
         IconButton(onClick = { navigator.navigate(SettingsScreen()) }) {
             Icon(
                 imageVector = Icons.Outlined.Settings,
-                contentDescription = stringResource(R.string.action_open_about)
+                contentDescription = stringResource(R.string.action_open_settings)
             )
         }
     }
