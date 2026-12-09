@@ -27,9 +27,9 @@ android {
         buildConfigField("String", "ORG_LINK", "\"https://github.com/0rnx4\"")
         buildConfigField("String", "INVITE_LINK", "\"https://github.com/0rnx4/Nyosucord\"")
         buildConfigField("String", "MODDED_APP_PACKAGE_NAME", "\"app.nyosucord\"")
-        buildConfigField("int", "MODDED_APP_ICON", "0xFF5B5BD6")
-        buildConfigField("int", "MODDED_APP_ICON_ALPHA", "0xFFF5B544")
-        buildConfigField("int", "MODDED_APP_ICON_OTHER", "0xFF7A7AE0")
+        buildConfigField("int", "MODDED_APP_ICON", "0xFF0A0A0B")
+        buildConfigField("int", "MODDED_APP_ICON_ALPHA", "0xFF0A0A0B")
+        buildConfigField("int", "MODDED_APP_ICON_OTHER", "0xFF0A0A0B")
 
         buildConfigField("String", "GIT_BRANCH", "\"${getCurrentBranch()}\"")
         buildConfigField("String", "GIT_COMMIT", "\"${getLatestCommit()}\"")
