@@ -31,9 +31,11 @@ internal class SessionInstaller(private val context: Context) : Installer {
 
         try {
             apks.forEach { apk ->
-                session.openWrite(apk.name, 0, apk.length()).use {
-                    it.write(apk.readBytes())
-                    session.fsync(it)
+                session.openWrite(apk.name, 0, apk.length()).use { out ->
+                    apk.inputStream().use { input ->
+                        input.copyTo(out)
+                    }
+                    session.fsync(out)
                 }
             }
 
