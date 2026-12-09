@@ -115,12 +115,13 @@ class HomeViewModel(
 
     private fun checkForUpdate() {
         screenModelScope.launch {
-            release = repo.getLatestRelease("0rnx4/Nyosucord").dataOrNull
+            release = repo.getLatestRelease(MANAGER_REPO).dataOrNull
             release?.let {
                 updateDownloadUrl = it.assets.firstOrNull { asset -> asset.name.endsWith(".apk") }?.browserDownloadUrl
-                showUpdateDialog = it.tagName.removePrefix("v") != BuildConfig.VERSION_NAME
+                showUpdateDialog = updateDownloadUrl != null &&
+                    it.tagName.removePrefix("v") != BuildConfig.VERSION_NAME
             }
-            repo.getLatestRelease("0rnx4/Nyosucord").ifSuccessful {
+            repo.getLatestRelease(MODULE_REPO).ifSuccessful {
                 if (prefs.moduleVersion != it.tagName) {
                     prefs.moduleVersion = it.tagName
                     val module = File(cacheDir, "xposed.apk")
@@ -162,6 +163,11 @@ class HomeViewModel(
 
             installer.installApks(silent = !isMiui, update)
         }
+    }
+
+    companion object {
+        private const val MANAGER_REPO = "0rnx4/nyosucord-manager"
+        private const val MODULE_REPO = "0rnx4/Nyosucord"
     }
 
 }
