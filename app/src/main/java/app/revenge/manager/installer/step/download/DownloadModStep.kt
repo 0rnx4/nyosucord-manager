@@ -17,7 +17,7 @@ class DownloadModStep(
 
     override val nameRes = R.string.step_dl_mod
 
-    override val downloadFullUrl: String = "https://github.com/0rnx4/Nyosucord/releases/latest/download/module.apk"
+    override val downloadFullUrl: String = "https://github.com/0rnx4/nyosucord-module/releases/latest/download/module.apk"
     override val destination = preferenceManager.moduleLocation
     override val workingCopy = workingDir.resolve("xposed.apk")
 
