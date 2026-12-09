@@ -57,8 +57,10 @@ class Logger(
      */
     private fun log(msg: String?, level: LogEntry.Level) {
         msg?.let {
-            msg.split("\n").forEach {
-                logs += LogEntry(it, level)
+            synchronized(logs) {
+                msg.split("\n").forEach {
+                    logs += LogEntry(it, level)
+                }
             }
         }
     }
