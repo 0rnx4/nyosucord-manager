@@ -167,7 +167,7 @@ class HomeViewModel(
 
     companion object {
         private const val MANAGER_REPO = "0rnx4/nyosucord-manager"
-        private const val MODULE_REPO = "0rnx4/Nyosucord"
+        private const val MODULE_REPO = "0rnx4/nyosucord-module"
     }
 
 }
