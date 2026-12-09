@@ -14,6 +14,7 @@ import app.revenge.manager.installer.step.download.DownloadLangStep
 import app.revenge.manager.installer.step.download.DownloadLibsStep
 import app.revenge.manager.installer.step.download.DownloadResourcesStep
 import app.revenge.manager.installer.step.download.DownloadModStep
+import app.revenge.manager.installer.step.download.base.DownloadStep
 import app.revenge.manager.installer.step.installing.InstallStep
 import app.revenge.manager.installer.step.patching.AddModStep
 import app.revenge.manager.installer.step.patching.PatchManifestsStep
@@ -24,6 +25,8 @@ import app.revenge.manager.installer.util.Logger
 import app.revenge.manager.utils.DiscordVersion
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -94,6 +97,21 @@ class StepRunner(
      */
     private val lspatchedDir = patchedDir.resolve("lspatched").also { it.deleteRecursively() }
 
+    init {
+        // Drop downloads and working files of any other Discord version so the
+        // cache never holds more than the version currently being installed.
+        // Files (e.g. the module and pending updates) are left untouched.
+        try {
+            cacheDir.listFiles()?.forEach { file ->
+                if (file.isDirectory && file.name != discordVersion.toVersionCode()) {
+                    file.deleteRecursively()
+                }
+            }
+        } catch (t: Throwable) {
+            logger.e("Failed to prune old version caches", t)
+        }
+    }
+
     var currentStep by mutableStateOf<Step?>(null)
         private set
 
@@ -160,8 +178,34 @@ class StepRunner(
      * Run all the [steps] in order
      */
     suspend fun runAll(): Throwable? {
-        for (step in steps) {
+        var index = 0
+        while (index < steps.size) {
             if (completed) return null // Failsafe in case runner is incorrectly marked as not completed too early
+
+            val step = steps[index]
+
+            // Downloads are independent of each other, so run them together
+            // instead of making the user wait for each one in turn
+            if (step is DownloadStep) {
+                val group = mutableListOf<DownloadStep>()
+                while (index < steps.size && steps[index] is DownloadStep) {
+                    group.add(steps[index] as DownloadStep)
+                    index++
+                }
+
+                currentStep = group.first()
+                val error = runDownloadGroup(group)
+                if (error != null) {
+                    completed = true
+                    return error
+                }
+
+                val slowestMs = group.maxOf { it.durationMs }
+                if (!preferenceManager.isDeveloper && slowestMs < 1000) {
+                    delay(1000L - slowestMs)
+                }
+                continue
+            }
 
             currentStep = step
             val error = step.runCatching(this)
@@ -177,10 +221,34 @@ class StepRunner(
             if (!preferenceManager.isDeveloper && step.durationMs < 1000) {
                 delay(1000L - step.durationMs)
             }
+            index++
+        }
+
+        // The installers have fully consumed the patched apks at this point,
+        // so the derived working copies (patched/signed/lspatched) can go.
+        // The downloaded originals stay cached so re-patching the same
+        // version does not need to download everything again.
+        try {
+            patchedDir.deleteRecursively()
+            signedDir.deleteRecursively()
+        } catch (t: Throwable) {
+            logger.e("Failed to clean up working files", t)
         }
 
         completed = true
         return null
+    }
+
+    private suspend fun runDownloadGroup(group: List<DownloadStep>): Throwable? = coroutineScope {
+        val results = group.map { step ->
+            async { step to step.runCatching(this@StepRunner) }
+        }.map { it.await() }
+
+        val failed = results.firstOrNull { it.second != null }
+        if (failed != null) {
+            logger.e("Failed on ${failed.first::class.simpleName}", failed.second)
+        }
+        failed?.second
     }
 
 }
