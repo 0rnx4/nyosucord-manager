@@ -105,8 +105,6 @@ object Signer : KoinComponent {
     }
 
     fun signApk(apkFile: File, output: File) {
-        val outputApk = cacheDir.resolve(apkFile.name)
-
         ApkSigner.Builder(listOf(signerConfig))
             .setV1SigningEnabled(false) // TODO: enable so api <24 devices can work, however zip-alignment breaks
             .setV2SigningEnabled(true)
@@ -115,8 +113,6 @@ object Signer : KoinComponent {
             .setOutputApk(output)
             .build()
             .sign()
-
-        outputApk.renameTo(apkFile)
     }
 
     private fun migrate(oldDir: File, newDir: File) {
