@@ -16,6 +16,7 @@ import app.revenge.manager.installer.step.download.DownloadResourcesStep
 import app.revenge.manager.installer.step.download.DownloadModStep
 import app.revenge.manager.installer.step.download.base.DownloadStep
 import app.revenge.manager.installer.step.installing.InstallStep
+import app.revenge.manager.installer.step.installing.UninstallStep
 import app.revenge.manager.installer.step.patching.AddModStep
 import app.revenge.manager.installer.step.patching.MergeSplitsStep
 import app.revenge.manager.installer.step.patching.PatchManifestsStep
@@ -159,6 +160,7 @@ class StepRunner(
         add(AddModStep(signedDir, lspatchedDir))
 
         // Installing
+        add(UninstallStep())
         add(InstallStep(lspatchedDir))
     }.toImmutableList()
 

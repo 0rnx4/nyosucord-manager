@@ -41,6 +41,7 @@
 
     <string name="step_signing">Signing APKs</string>
     <string name="step_installing">Installing APKs</string>
+    <string name="step_uninstalling">Removing previous app</string>
 
     <string name="installer_success">Installed successfully</string>
     <string name="installer_aborted">Install canceled</string>
