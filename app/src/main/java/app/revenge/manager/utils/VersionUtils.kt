@@ -17,7 +17,7 @@ data class DiscordVersion(
     }
 
     override fun compareTo(other: DiscordVersion): Int =
-        toVersionCode().toInt() - other.toVersionCode().toInt()
+        compareValuesBy(this, other, { it.major }, { it.minor }, { it.type.ordinal })
 
     override fun toString() = "$major.$minor - ${type.label}"
 

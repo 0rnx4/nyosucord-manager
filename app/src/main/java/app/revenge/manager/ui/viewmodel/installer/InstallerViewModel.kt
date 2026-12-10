@@ -96,7 +96,7 @@ class InstallerViewModel(
             val intent = context.packageManager.getLaunchIntentForPackage(it.packageName)?.apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            context.startActivity(intent)
+            intent?.let { launchIntent -> context.startActivity(launchIntent) }
         }
     }
 
