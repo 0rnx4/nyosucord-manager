@@ -21,7 +21,7 @@ object Patcher {
                 "-o",
                 outputDir.absolutePath,
                 "-l",
-                "1",
+                "0",
                 "-v",
                 "-m",
                 *embeddedModules.toTypedArray(),

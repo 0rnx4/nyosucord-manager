@@ -146,16 +146,15 @@ class StepRunner(
      */
     val steps: ImmutableList<Step> = buildList {
         // Downloading
-        add(DownloadBaseStep(discordCacheDir, splitsDir, discordVersion.toVersionCode()))
-        add(DownloadLibsStep(discordCacheDir, splitsDir, discordVersion.toVersionCode()))
-        add(DownloadLangStep(discordCacheDir, splitsDir, discordVersion.toVersionCode()))
-        add(DownloadResourcesStep(discordCacheDir, splitsDir, discordVersion.toVersionCode()))
+        add(DownloadBaseStep(discordCacheDir, patchedDir, discordVersion.toVersionCode()))
+        add(DownloadLibsStep(discordCacheDir, patchedDir, discordVersion.toVersionCode()))
+        add(DownloadLangStep(discordCacheDir, patchedDir, discordVersion.toVersionCode()))
+        add(DownloadResourcesStep(discordCacheDir, patchedDir, discordVersion.toVersionCode()))
         add(DownloadModStep(patchedDir))
 
         // Patching
         add(PatchManifestsStep())
         if (preferenceManager.patchIcon) add(ReplaceIconStep())
-        add(MergeSplitsStep(splitsDir, mergedApk))
         add(PresignApksStep(signedDir))
         add(AddModStep(signedDir, lspatchedDir))
 
