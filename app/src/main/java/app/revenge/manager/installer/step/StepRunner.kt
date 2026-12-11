@@ -153,8 +153,8 @@ class StepRunner(
         add(DownloadModStep(patchedDir))
 
         // Patching
-        add(PatchManifestsStep())
         if (preferenceManager.patchIcon) add(ReplaceIconStep())
+        add(PatchManifestsStep())
         add(PresignApksStep(signedDir))
         add(AddModStep(signedDir, lspatchedDir))
 
