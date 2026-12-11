@@ -34,19 +34,10 @@ object Signer : KoinComponent {
         val ks = filesDir.resolve("ks.keystore")
         migrate(cacheDir, filesDir)
         migrate(Constants.MOD_DIR, filesDir)
-        if (!ks.exists() || ks.length() == 0L) {
-            filesDir.mkdirs()
-            val tmp = filesDir.resolve("ks.keystore.tmp")
-            tmp.delete()
-            try {
-                newKeystore(tmp)
-                if (!tmp.renameTo(ks)) {
-                    tmp.copyTo(ks, overwrite = true)
-                    tmp.delete()
-                }
-            } catch (t: Throwable) {
-                tmp.delete()
-                throw t
+        ks.also {
+            if (!it.exists()) {
+                it.createNewFile()
+                newKeystore(it)
             }
         }
         ks
@@ -56,7 +47,7 @@ object Signer : KoinComponent {
         val keyStore = KeyStore.getInstance(KeyStore.getDefaultType())
 
         this.keyStore.inputStream().use { stream ->
-            keyStore.load(stream, password)
+            keyStore.load(stream, null)
         }
 
         val alias = keyStore.aliases().nextElement()
@@ -75,9 +66,7 @@ object Signer : KoinComponent {
         with(KeyStore.getInstance(KeyStore.getDefaultType())) {
             load(null, password)
             setKeyEntry("alias", key.privateKey, password, arrayOf<Certificate>(key.publicKey))
-            out.outputStream().use { stream ->
-                store(stream, password)
-            }
+            store(out.outputStream(), password)
         }
     }
 
@@ -107,7 +96,7 @@ object Signer : KoinComponent {
             /* publicKeyInfo = */
             SubjectPublicKeyInfo.getInstance(pair.public.encoded)
         )
-        val signer = JcaContentSignerBuilder("SHA256withRSA").build(pair.private)
+        val signer = JcaContentSignerBuilder("SHA1withRSA").build(pair.private)
 
         return KeySet(
             JcaX509CertificateConverter().getCertificate(builder.build(signer)),
@@ -116,6 +105,8 @@ object Signer : KoinComponent {
     }
 
     fun signApk(apkFile: File, output: File) {
+        val outputApk = cacheDir.resolve(apkFile.name)
+
         ApkSigner.Builder(listOf(signerConfig))
             .setV1SigningEnabled(false) // TODO: enable so api <24 devices can work, however zip-alignment breaks
             .setV2SigningEnabled(true)
@@ -124,19 +115,18 @@ object Signer : KoinComponent {
             .setOutputApk(output)
             .build()
             .sign()
+
+        outputApk.renameTo(apkFile)
     }
 
     private fun migrate(oldDir: File, newDir: File) {
-        runCatching {
-            oldDir.resolve("ks.keystore").also {
-                if (it.exists() && it.length() > 0L) {
-                    newDir.mkdirs()
-                    Path(it.absolutePath)
-                        .moveTo(
-                            Path(newDir.resolve("ks.keystore").absolutePath),
-                            overwrite = true
-                        )
-                }
+        oldDir.resolve("ks.keystore").also {
+            if (it.exists()) {
+                Path(it.absolutePath)
+                    .moveTo(
+                        Path(newDir.resolve("ks.keystore").absolutePath),
+                        overwrite = true
+                    )
             }
         }
     }

@@ -159,7 +159,6 @@ class StepRunner(
         add(AddModStep(signedDir, lspatchedDir))
 
         // Installing
-        add(UninstallStep())
         add(InstallStep(lspatchedDir))
     }.toImmutableList()
 
