@@ -20,6 +20,8 @@ object ManifestPatcher {
     private fun rewriteDiscordIdentifier(value: Any?, packageName: String): Any? {
         val str = value as? String ?: return value
         return when {
+            str == "com.discord.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" ->
+                "app.nyosucord.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
             str == "com.discord" -> packageName
             str.startsWith(DISCORD_PKG_PREFIX) -> packageName + "." + str.removePrefix(DISCORD_PKG_PREFIX)
             str.contains("com.discord") -> str.replace("com.discord", packageName)
