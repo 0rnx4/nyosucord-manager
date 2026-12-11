@@ -11,23 +11,13 @@ object ManifestPatcher {
     private const val USES_CLEARTEXT_TRAFFIC = "usesCleartextTraffic"
     private const val DEBUGGABLE = "debuggable"
     private const val REQUEST_LEGACY_EXTERNAL_STORAGE = "requestLegacyExternalStorage"
+    private const val NETWORK_SECURITY_CONFIG = "networkSecurityConfig"
     private const val LABEL = "label"
     private const val PACKAGE = "package"
     private const val COMPILE_SDK_VERSION = "compileSdkVersion"
     private const val COMPILE_SDK_VERSION_CODENAME = "compileSdkVersionCodename"
-    private const val DISCORD_PKG_PREFIX = "com.discord."
-
-    private fun rewriteDiscordIdentifier(value: Any?, packageName: String): Any? {
-        val str = value as? String ?: return value
-        return when {
-            str == "com.discord.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" ->
-                "$packageName.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-            str == "com.discord" -> packageName
-            str.startsWith(DISCORD_PKG_PREFIX) -> packageName + "." + str.removePrefix(DISCORD_PKG_PREFIX)
-            str.contains("com.discord") -> str.replace("com.discord", packageName)
-            else -> value
-        }
-    }
+    private const val DRNE_PERMISSION = "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    private const val DISCORD_DRNE_PERMISSION = "com.discord.$DRNE_PERMISSION"
 
     fun patchManifest(
         manifestBytes: ByteArray,
@@ -76,12 +66,11 @@ object ManifestPatcher {
                                     type: Int,
                                     value: Any?
                                 ) {
-                                    val patched = if (name == "name") {
-                                        rewriteDiscordIdentifier(value, packageName)
+                                    if(name == "name" && value == DISCORD_DRNE_PERMISSION) {
+                                        super.attr(ns, name, resourceId, type, "$packageName.$DRNE_PERMISSION")
                                     } else {
-                                        value
+                                        super.attr(ns, name, resourceId, type, value)
                                     }
-                                    super.attr(ns, name, resourceId, type, patched)
                                 }
                             }
 
@@ -93,14 +82,12 @@ object ManifestPatcher {
                                     type: Int,
                                     value: Any?
                                 ) {
-                                    val patched = if (name == "name") {
-                                        rewriteDiscordIdentifier(value, packageName)
-                                    } else {
-                                        value
+                                    if(name == "name" && value == DISCORD_DRNE_PERMISSION) {
+                                        super.attr(ns, name, resourceId, type, "$packageName.$DRNE_PERMISSION")
                                     }
 
                                     if (name != "maxSdkVersion") {
-                                        super.attr(ns, name, resourceId, type, patched)
+                                        super.attr(ns, name, resourceId, type, value)
                                     }
 
                                     // Set the add external storage permission to be added after WRITE_EXTERNAL_STORAGE (which is after read)
@@ -114,9 +101,9 @@ object ManifestPatcher {
                                 nv,
                                 mapOf(
                                     LABEL to appName,
-                                    DEBUGGABLE to if (debuggable) 1 else 0,
-                                    USES_CLEARTEXT_TRAFFIC to 1,
-                                    REQUEST_LEGACY_EXTERNAL_STORAGE to 1
+                                    DEBUGGABLE to debuggable,
+                                    USES_CLEARTEXT_TRAFFIC to true,
+                                    REQUEST_LEGACY_EXTERNAL_STORAGE to true
                                 )
                             ) {
                                 private var addDebuggable = debuggable
@@ -155,29 +142,20 @@ object ManifestPatcher {
                                                 type: Int,
                                                 value: Any?
                                             ) {
-                                                val patched = when (name) {
-                                                    "authorities", "permission", "readPermission", "writePermission" ->
-                                                        rewriteDiscordIdentifier(value, packageName)
-                                                    else -> value
-                                                }
-                                                super.attr(ns, name, resourceId, type, patched)
-                                            }
-                                        }
-
-                                        "service", "receiver" -> object : NodeVisitor(visitor) {
-                                            override fun attr(
-                                                ns: String?,
-                                                name: String,
-                                                resourceId: Int,
-                                                type: Int,
-                                                value: Any?
-                                            ) {
-                                                val patched = if (name == "permission") {
-                                                    rewriteDiscordIdentifier(value, packageName)
-                                                } else {
-                                                    value
-                                                }
-                                                super.attr(ns, name, resourceId, type, patched)
+                                                super.attr(
+                                                    ns,
+                                                    name,
+                                                    resourceId,
+                                                    type,
+                                                    if (name == "authorities") {
+                                                        (value as String).replace(
+                                                            "com.discord",
+                                                            packageName
+                                                        )
+                                                    } else {
+                                                        value
+                                                    }
+                                                )
                                             }
                                         }
 
@@ -248,17 +226,12 @@ object ManifestPatcher {
         override fun attr(ns: String?, name: String, resourceId: Int, type: Int, value: Any?) {
             val replace = attrs.containsKey(name)
             val newValue = attrs[name]
-            val resolvedType = when (newValue) {
-                is String -> TYPE_STRING
-                is Int -> if (name == COMPILE_SDK_VERSION) 0x10 else TYPE_INT_BOOLEAN
-                else -> type
-            }
 
             super.attr(
                 ns,
                 name,
                 resourceId,
-                if (replace) resolvedType else type,
+                if (newValue is String) TYPE_STRING else type,
                 if (replace) newValue else value
             )
         }
