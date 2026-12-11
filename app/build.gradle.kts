@@ -26,7 +26,7 @@ android {
         buildConfigField("String", "REPO", "\"0rnx4/Nyosucord\"")
         buildConfigField("String", "ORG_LINK", "\"https://github.com/0rnx4\"")
         buildConfigField("String", "INVITE_LINK", "\"https://github.com/0rnx4/Nyosucord\"")
-        buildConfigField("String", "MODDED_APP_PACKAGE_NAME", "\"app.nyosucord\"")
+        buildConfigField("String", "MODDED_APP_PACKAGE_NAME", "\"com.discord\"")
         buildConfigField("int", "MODDED_APP_ICON", "0xFF0A0A0B")
         buildConfigField("int", "MODDED_APP_ICON_ALPHA", "0xFF0A0A0B")
         buildConfigField("int", "MODDED_APP_ICON_OTHER", "0xFF0A0A0B")

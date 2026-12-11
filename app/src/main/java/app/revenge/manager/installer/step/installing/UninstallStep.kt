@@ -22,6 +22,10 @@ class UninstallStep : Step() {
 
     override suspend fun run(runner: StepRunner) {
         val pkg = preferences.packageName
+        if (pkg == "com.discord") {
+            runner.logger.i("Keeping existing app; installing over it")
+            return
+        }
         if (!isInstalled(pkg)) {
             runner.logger.i("No previous install found")
             return
