@@ -18,7 +18,7 @@ class PreferenceManager(context: Context) :
         (context.externalCacheDir ?: File(Environment.getExternalStorageDirectory(), Environment.DIRECTORY_DOWNLOADS).resolve(
             BuildConfig.MANAGER_NAME).also { it.mkdirs() }).resolve("xposed.apk")
 
-    var packageName by stringPreference("package_name_v2", BuildConfig.MODDED_APP_PACKAGE_NAME)
+    var packageName by stringPreference("package_name_v3", BuildConfig.MODDED_APP_PACKAGE_NAME)
 
     var appName by stringPreference("app_name", BuildConfig.MOD_NAME)
 
