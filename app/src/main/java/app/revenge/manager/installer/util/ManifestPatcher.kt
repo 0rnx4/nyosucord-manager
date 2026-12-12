@@ -84,9 +84,9 @@ object ManifestPatcher {
                                 ) {
                                     if(name == "name" && value == DISCORD_DRNE_PERMISSION) {
                                         super.attr(ns, name, resourceId, type, "$packageName.$DRNE_PERMISSION")
-                                    }
-
-                                    if (name != "maxSdkVersion") {
+                                    } else if (name != "maxSdkVersion") {
+                                        // else if: 名前を差し替えた場合に元の名前をもう一度書き出して
+                                        // android:name が二重になるのを防ぐ
                                         super.attr(ns, name, resourceId, type, value)
                                     }
 
